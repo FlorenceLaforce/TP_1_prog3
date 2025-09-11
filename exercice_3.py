@@ -8,9 +8,18 @@ class Documents:
         self.titre = titre
         self.annee = annee
 
+    @property
     def get_id(self):
         return self.__id
 
+    #@get_id.setter
+    #def get_id(self, value: str):
+    #    if not isinstance(value, str) or not value.strip():
+    #        raise ValueError("ID non valide")
+    #    self.__id = value
+
+
+    @property
     def get_titre(self):
         return self.__titre
 
@@ -113,6 +122,102 @@ class DVD(Documents):
     def __str__(self):
         return super().__str__() + f" | DVD ({self.__duree_min} min)"
 
+class Adherent:
+    def __init__(self, id: str, nom: str, emprunts: list, journal: list):
+        self.__id = id
+        self.__nom = nom
+        self.__emprunts = []
+        self.__journal = []
+
+    @property
+    def get_id(self):
+        return self.__id
+
+    #@get_id.setter
+    #def get_id(self, value: str):
+    #    if not isinstance(value, str) or not value.strip():
+    #        raise ValueError("ID non valide")
+    #    self.__id = value
+
+    @property
+    def get_nom(self):
+        return self.__nom
+
+    @get_nom.setter
+    def get_nom(self, value: str):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("NOM non valide")
+        self.__nom = value.strip()
+
+    def get_emprunts(self):
+        return self.__emprunts.copy()
+
+    def get_journal(self):
+        return self.__journal.copy()
+
+    def limite_emprunt(self) -> int:
+        return 3
+
+    def emprunter(self, doc: Documents) -> None:
+        if len(self.__emprunts) >= self.limite_emprunt():
+            raise ValueError(f"Le nombre d'emprunt de {self.__nom} est déja à sa limite de {self.limite_emprunt()}")
+
+        if not doc.get_dispo():
+            raise ValueError(f"Le document {doc.titre} n'est pas disponible")
+
+        if isinstance(doc, Magazine):
+            for d in self.__emprunts:
+                if isinstance(d, Magazine):
+                    raise ValueError("Vous ne pouvez pas emprunter plus d'un magazine a la fois")
+
+            doc.emprunter()
+            self.__emprunts.append(doc)
+            self.__journal.append(f"Emprunt fait:{doc.titre}")
+
+    def rendre(self, doc: Documents) -> None:
+        if doc not in self.__emprunts:
+            raise ValueError(f"{self.__nom} n’a pas emprunté '{doc.titre}'.")
+
+        doc.rendre()
+        self.__emprunts.remove(doc)
+        self.__journal.append(f"Retour : {doc.titre}")
+
+
+    def __str__(self):
+        return f"Adhérent {self.__id} & {self.__nom} | Emprunts : {len(self.__emprunts)}"
+
+
+class AdherentPremium(Adherent):
+    def limite_emprunt(self) -> int:
+        return 5
+
+#regarder ca
+class Bibliotheque:
+    def __init__(self):
+        self.__documents = []
+
+    # Getter
+    @property
+    def documents(self):
+        return self.__documents.copy()
+
+    # Ajouter un document au catalogue
+    def ajouter_document(self, doc: Documents) -> None:
+        if not isinstance(doc, Documents):
+            raise TypeError("Seuls des objets de type Document peuvent être ajoutés au catalogue.")
+        self.__documents.append(doc)
+
+    # Recherche insensible à la casse par mot-clé dans le titre
+    def rechercher_par_titre(self, mot: str) -> list[Documents]:
+        mot = mot.lower().strip()
+        return [doc for doc in self.__documents if mot in doc.titre.lower()]
+
+
+
+
+livre1 = Livre("1", "The summer i turned pretty", 2021, True, "bob", 500)
+livre2 = Livre("2", "Hatchi", 2003, False, "karla", 1000)
+magazine1 = Magazine("M1", "PlayBoy", 2001, True,105 )
 
 
 

@@ -29,7 +29,7 @@ class Montecarlo:
         else:
             return 4 * len(self.x_in) / self.nb_points
 
-    #méthode permetant d'afficher le graphique
+
     #def afficher_nb_points(self):
     #   toute_les_X = self.x_in + self.x_out
     #   plt.hist(toute_les_X)
@@ -38,6 +38,7 @@ class Montecarlo:
     #   plt.ylabel("Fréquence")
     #   plt.show()
 
+    # méthode permetant d'afficher le graphique
     def afficher_nb_points(self):
         plt.xlim(-1,1)
         plt.ylim(-1,1)
